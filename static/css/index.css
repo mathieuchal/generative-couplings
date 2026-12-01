@@ -1,0 +1,240 @@
+/* Base styles adapted from the Nerfies project page
+   (https://github.com/nerfies/nerfies.github.io, CC BY-SA 4.0). */
+
+body {
+  font-family: 'Noto Sans', sans-serif;
+}
+
+.footer .icon-link {
+  font-size: 25px;
+  color: #000;
+}
+
+.link-block a {
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+.teaser .hero-body {
+  padding-top: 0;
+  padding-bottom: 2rem;
+}
+
+.teaser {
+  font-family: 'Google Sans', sans-serif;
+}
+
+.publication-title,
+.publication-authors {
+  font-family: 'Google Sans', sans-serif;
+}
+
+.publication-venue {
+  color: #555;
+  width: fit-content;
+  font-weight: bold;
+}
+
+.publication-authors a {
+  color: hsl(204, 86%, 53%) !important;
+}
+
+.publication-authors a:hover {
+  text-decoration: underline;
+}
+
+.author-block {
+  display: inline-block;
+}
+
+/* ---------- MMC additions ---------- */
+
+.method-name {
+  font-variant: small-caps;
+  font-weight: 600;
+}
+
+.navbar-item.is-anchor {
+  font-family: 'Google Sans', sans-serif;
+}
+
+/* Links that are not available yet. */
+a.is-mock {
+  cursor: default;
+}
+
+.teaser-figure {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.teaser-figure img {
+  border-radius: 10px;
+  width: 100%;
+  display: block;
+}
+
+/* Headline numbers under the teaser. */
+.stat-tiles {
+  margin-top: 1.5rem;
+}
+
+.stat-tile {
+  background: #f5f5f5;
+  border-radius: 10px;
+  padding: 1.1rem 1rem;
+  height: 100%;
+  text-align: center;
+}
+
+.stat-tile .stat-value {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #222;
+}
+
+.stat-tile .stat-value .stat-from {
+  color: #888;
+  font-weight: 400;
+}
+
+.stat-tile .stat-label {
+  font-size: 0.88rem;
+  color: #555;
+  margin-top: 0.35rem;
+}
+
+/* Figures inside text sections. */
+.paper-figure {
+  margin: 1.5rem 0 2rem 0;
+}
+
+.paper-figure img {
+  width: 100%;
+  display: block;
+  margin: 0 auto;
+}
+
+.paper-figure.is-narrow img {
+  max-width: 560px;
+}
+
+.paper-figure.is-medium img {
+  max-width: 760px;
+}
+
+.paper-figure figcaption {
+  font-size: 0.9rem;
+  color: #555;
+  margin-top: 0.6rem;
+  text-align: left;
+}
+
+/* The two steps of the scheme. */
+.mm-step {
+  border-left: 4px solid #dbdbdb;
+  padding: 0.4rem 0 0.4rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.mm-step.is-majorize {
+  border-left-color: #e08a2c;
+}
+
+.mm-step.is-minimize {
+  border-left-color: #2f8f5b;
+}
+
+.mm-step .mm-step-title {
+  font-family: 'Google Sans', sans-serif;
+  font-weight: 700;
+}
+
+.key-points li {
+  margin-bottom: 0.35rem;
+}
+
+/* Tables. */
+.table-container {
+  margin: 1rem 0 0.5rem 0;
+}
+
+table.results {
+  font-size: 0.9rem;
+  margin: 0 auto;
+}
+
+table.results th,
+table.results td {
+  vertical-align: middle;
+  text-align: center;
+  white-space: nowrap;
+}
+
+table.results th.is-left,
+table.results td.is-left {
+  text-align: left;
+}
+
+table.results tr.is-ours td {
+  background: #eef6ff;
+}
+
+table.results tr.group-row td {
+  background: #fafafa;
+  font-weight: 600;
+  text-align: left;
+  color: #444;
+}
+
+table.results .std {
+  color: #888;
+  font-size: 0.78em;
+}
+
+table.results.is-wrapping td,
+table.results.is-wrapping th {
+  white-space: normal;
+}
+
+.table-note {
+  font-size: 0.85rem;
+  color: #666;
+  margin-top: 0.4rem;
+}
+
+/* Result blocks. */
+.result-block {
+  margin-bottom: 3rem;
+}
+
+.result-block:last-child {
+  margin-bottom: 0;
+}
+
+pre code {
+  font-size: 0.85rem;
+}
+
+.draft-banner {
+  background: #fff7e0;
+  color: #7a5b00;
+  text-align: center;
+  font-size: 0.85rem;
+  padding: 0.35rem 1rem;
+}
+
+/* Keep wide display equations from overflowing on small screens. */
+mjx-container[display="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}
+
+@media screen and (max-width: 768px) {
+  .publication-title {
+    font-size: 2.2rem !important;
+  }
+}

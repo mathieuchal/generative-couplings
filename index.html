@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="Generative Couplings via Majorization–Minimization (MMC): one scheme for coupling refinement that recovers GANs, rectified flows and drifting models, and projects the model's coupling onto the admissible set by optimal transport.">
+  <meta name="keywords" content="MMC, generative models, optimal transport, couplings, majorization-minimization, one-step generation, flow matching, drifting models">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- DRAFT: keeps search engines away until the arXiv release. Remove at launch. -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Generative Couplings via Majorization–Minimization</title>
+
+  <!-- Social preview (TODO: final URL once hosted / arXiv is out). -->
+  <meta property="og:title" content="Generative Couplings via Majorization–Minimization">
+  <meta property="og:description" content="One-step ImageNet 256×256 FID 1.19 → 1.02 by projecting the model's coupling onto the admissible set with optimal transport.">
+  <meta property="og:image" content="./static/images/imagenet_samples.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="./static/images/favicon.svg">
+
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']],
+        macros: {
+          E: '\\mathbb{E}',
+          Id: '\\mathrm{Id}',
+          Var: '\\mathrm{Var}',
+          sg: '\\mathrm{sg}'
+        }
+      },
+      chtml: { scale: 0.98 }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script defer src="./static/js/index.js"></script>
+</head>
+<body>
+
+<!-- DRAFT banner: remove at launch. -->
+<div class="draft-banner">
+  Draft page: paper, code and checkpoint links are placeholders until the arXiv release.
+</div>
+
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <!-- TODO: homepage link -->
+      <a class="navbar-item is-mock" href="#" title="Homepage (coming soon)">
+        <span class="icon"><i class="fas fa-home"></i></span>
+      </a>
+      <a class="navbar-item is-anchor" href="#abstract">Abstract</a>
+      <a class="navbar-item is-anchor" href="#method">Method</a>
+      <a class="navbar-item is-anchor" href="#results">Results</a>
+      <a class="navbar-item is-anchor" href="#BibTeX">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">Generative Couplings via<br>Majorization–Minimization</h1>
+
+          <div class="is-size-5 publication-authors">
+            <!-- TODO: author homepages -->
+            <span class="author-block">
+              <a href="#" class="is-mock">Mathieu Chalvidal</a><sup>1</sup>,</span>
+            <span class="author-block">
+              <a href="#" class="is-mock">Eric Vanden-Eijnden</a><sup>1,2</sup>
+            </span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>ML Lab, Capital Fund Management,</span>
+            <span class="author-block"><sup>2</sup>Courant Institute, New York University</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- TODO: PDF link -->
+              <span class="link-block">
+                <a href="#" title="Coming soon"
+                   class="external-link button is-normal is-rounded is-dark is-mock">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <!-- TODO: arXiv abstract link -->
+              <span class="link-block">
+                <a href="#" title="Coming soon"
+                   class="external-link button is-normal is-rounded is-dark is-mock">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+              <!-- TODO: code repository -->
+              <span class="link-block">
+                <a href="#" title="Coming soon"
+                   class="external-link button is-normal is-rounded is-dark is-mock">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code</span>
+                </a>
+              </span>
+              <!-- TODO: checkpoints (e.g. Hugging Face) -->
+              <span class="link-block">
+                <a href="#" title="Coming soon"
+                   class="external-link button is-normal is-rounded is-dark is-mock">
+                  <span class="icon"><i class="fas fa-cube"></i></span>
+                  <span>Checkpoints</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#BibTeX" class="button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-quote-right"></i></span>
+                  <span>BibTeX</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <figure class="teaser-figure">
+        <img src="./static/images/imagenet_samples.jpg"
+             alt="A 4 by 4 grid of class-conditional ImageNet samples from a one-step generator: fire truck, mushroom, sea anemone, fox, golden retriever, orange, leopard, rapeseed field, hummingbird, castle, chameleon, megalith, volcano, daisy, dragonfly, jellyfish.">
+      </figure>
+      <h2 class="subtitle has-text-centered" style="margin-top: 1.2rem;">
+        One network evaluation per image. <span class="method-name">MMC</span> post-trains the released
+        one-step Priming-L generator on ImageNet 256×256 and lowers its FID from 1.19 to <b>1.02</b>.
+      </h2>
+
+      <div class="columns is-centered stat-tiles">
+        <div class="column">
+          <div class="stat-tile">
+            <div class="stat-value"><span class="stat-from">1.19 →</span> 1.02</div>
+            <div class="stat-label">FID, one-step class-conditional ImageNet 256×256 (pixel space)</div>
+          </div>
+        </div>
+        <div class="column">
+          <div class="stat-tile">
+            <div class="stat-value">87.9%</div>
+            <div class="stat-label">average success on 20 OGBench tasks with a one-call policy (FQL: 81.9%)</div>
+          </div>
+        </div>
+        <div class="column">
+          <div class="stat-tile">
+            <div class="stat-value">5 / 6</div>
+            <div class="stat-label">time-series datasets where flow-map MMC has the lowest Context-FID of the flows</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="abstract">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            We cast deep generative modeling as a functional minimization problem in the space of
+            coupling distributions pairing a tractable source \(\mu_0\) to a targeted data distribution
+            \(\mu_1\). The associated generic functional objective is the sum of a concave functional
+            \(F\) measuring, for a given coupling \(\pi\), the best regression cost achievable by a selected
+            class of approximation models, and a convex term \(G\) constraining the coupling, typically
+            through its target marginal. We minimize this objective by iteratively constructing a Bregman
+            divergence of \(-F\) anchored at the current approximated coupling (Majorization), which turns
+            each decrease of the functional cost into a convex problem (Minimization). Different
+            specifications of \(G\) recover generative adversarial networks, rectified flows, or drifting
+            models as special cases.
+          </p>
+          <p>
+            We further propose a novel scheme that directly projects the model's coupling onto the
+            admissible set, which we show is optimal transport between the model output and the data.
+            For this idealized scheme, we prove monotone descent, characterize fixed points, and show that
+            the smallest computable stationarity gap over the first \(K\) iterations decays as
+            \(O(1/K)\) up to controlled accumulated errors of jointly inexact MM steps (mini-batch or
+            approximate transport, nonconvex regression). At finite batch size, we implement this
+            projection with a debiased estimator: its fixed point is exact for every batch size, it reduces
+            to the projection as the batch grows, and, with one partner per output, its expected step is
+            the gradient of a fixed transport discrepancy. On ImageNet 256 × 256, post-training the
+            released one-step Priming-L generator with MMC lowers its FID from 1.19 to 1.02, to our
+            knowledge the lowest reported for one-step generators not trained on a Fréchet-distance
+            objective.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="method" style="padding-top: 0;">
+  <div class="container is-max-desktop">
+
+    <!-- Couplings and learnability. -->
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Generative models are couplings</h2>
+        <div class="content has-text-justified">
+          <p>
+            A generator \(T\) that pushes a source \(\mu_0\) (e.g. a Gaussian) onto the data \(\mu_1\)
+            defines a coupling: it pairs each noise \(z\) with the sample \(T(z)\). Most training
+            procedures regress \(T\) on a reference coupling, and methods differ in which one. Flow
+            matching uses the independent coupling \(\mu_0\otimes\mu_1\), OT-CFM uses mini-batch optimal
+            transport plans, rectified flow refits on the coupling of the previous model, and drifting
+            models and GANs regress on displaced copies of the model's own outputs.
+          </p>
+          <p>
+            A good coupling must be <b>admissible</b>, with marginals \(\mu_0\) and \(\mu_1\), so that the
+            model reproduces the data, and <b>learnable</b>, so that the model class can fit it. We measure
+            learnability by the best training loss the model class achieves on the coupling,
+          </p>
+          \[
+            F(\pi) \;=\; \min_{\theta\in\Theta}\; \E_{(z,x)\sim\pi}\big[\,C(z,x,\theta)\,\big],
+          \]
+          <p>
+            which is concave in \(\pi\) as a minimum of linear functionals. For the squared loss, it is
+            floored by the conditional variance of the coupling:
+          </p>
+          \[
+            F(\pi) \;=\; \E_{\mu_0}\!\big[\Var_\pi(x\mid z)\big] \;+\; \min_\theta \big\|T_\theta - m_\pi\big\|^2_{L^2(\mu_0)},
+            \qquad m_\pi(z) = \E_\pi[x\mid z].
+          \]
+          <p>
+            A coupling is easy to learn when each noise is attached to a nearly unique target, and hard
+            when it is spread over many.
+          </p>
+        </div>
+        <figure class="paper-figure is-medium has-text-centered">
+          <img src="./static/images/variance_floor.png"
+               alt="Three panels showing noise points attached to targets on a ring of eight Gaussians, with decreasing conditional variance.">
+          <figcaption>
+            <b>The learnability floor.</b> \(\mu_0=\mathcal N(0,0.8^2 I)\) (light purple), \(\mu_1\) eight
+            Gaussians on a ring (light gray). For three noise points \(z\) (diamonds), dots sample the law of
+            \(x\) given \(z\); the exact regression sends \(z\) to \(m_\pi(z)\) (large dots).
+            (a) Independent coupling: the outputs collapse to the mean of \(\mu_1\).
+            (b) \(z\) goes to the mode it points to or, less often, to a neighbor: the targets fall between modes.
+            (c) A deterministic admissible coupling: the floor vanishes.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- The MM scheme. -->
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Coupling refinement as Majorization–Minimization</h2>
+        <div class="content has-text-justified">
+          <p>
+            We minimize \(E(\pi) = F(\pi) + G(\pi)\) over couplings with source marginal \(\mu_0\), where the
+            convex term \(G\) enforces the target marginal. Because \(F\) is concave, the training loss of a
+            fitted model is a tangent majorant of \(F\). Replacing \(F\) by this majorant gives a two-step scheme:
+          </p>
+        </div>
+        <div class="columns">
+          <div class="column">
+            <div class="mm-step is-majorize">
+              <p class="mm-step-title">Majorize: fit the model</p>
+              \[ \theta_k \in \arg\min_{\theta}\; \langle c_\theta, \pi_k\rangle,
+                 \qquad Q_k := \langle c_{\theta_k}, \cdot\,\rangle + G \;\ge\; E. \]
+              <p class="is-size-7 has-text-grey">The usual regression; \(Q_k\) is tight at \(\pi_k\).</p>
+            </div>
+          </div>
+          <div class="column">
+            <div class="mm-step is-minimize">
+              <p class="mm-step-title">Minimize: re-couple, model frozen</p>
+              \[ \pi_{k+1} \in \arg\min_{\pi}\; Q_k(\pi). \]
+              <p class="is-size-7 has-text-grey">A convex problem in the coupling.</p>
+            </div>
+          </div>
+        </div>
+        <div class="content has-text-justified">
+          <p>
+            Equivalently, this is a Bregman proximal-point method on \(E\), whose divergence
+            \(B_F(\pi,\pi_k) = \langle c_{\theta_k},\pi\rangle - F(\pi)\) is generated by the model class
+            itself, and \(E\) decreases at every step. The Minimize step depends on \(\pi_k\) only through
+            \(\theta_k\): the state of the algorithm is carried by the network, and the coupling never needs
+            to be stored.
+          </p>
+        </div>
+        <figure class="paper-figure is-medium has-text-centered">
+          <img src="./static/images/overview.png"
+               alt="Schematic of one Majorize-Minimize step: a tangent plane above the concave learnability surface, and the coupling moving onto the admissible set.">
+          <figcaption>
+            <b>One Majorize–Minimize step in coupling space.</b> The model \(T_{\theta_k}\) gives a tangent
+            majorant \(Q_k\) of the concave learnability \(F\), tight at \(\pi_k\). Minimizing it under the
+            constraint \(G=\iota_{\Pi(\mu_0,\mu_1)}\) transports the outputs \(T_{\theta_k}(z)\), which leave
+            mass between modes, onto \(\mu_1\), so that \(\pi_{k+1}\in\Pi(\mu_0,\mu_1)\). Colored segments
+            join \(z\) to its target \(x\).
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- Unifying table. -->
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Existing methods are choices of \(G\)</h2>
+        <div class="content has-text-justified">
+          <p>
+            With one-step maps, the scheme recovers drifting models and GANs as soft penalties on the
+            target marginal. With flow maps, the time-one flow of a learned drift, it places flow
+            matching, OT-CFM and rectified flow in the same picture. Soft penalties correct the target
+            marginal only asymptotically and leave a bias at their fixed points; the hard constraint
+            corrects it at every step.
+          </p>
+        </div>
+        <div class="table-container">
+          <table class="table results is-wrapping is-hoverable">
+            <thead>
+              <tr>
+                <th class="is-left">Method</th>
+                <th>Marginal term \(G\)</th>
+                <th>Coupling update \(\pi_{k+1}\)</th>
+                <th>Oracle</th>
+                <th>Target marginal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="is-left">Rectified flow</td>
+                <td>\(0\)</td>
+                <td>\((\Id,\,T_{\theta_k})_\#\mu_0\)</td>
+                <td>none</td>
+                <td>uncorrected</td>
+              </tr>
+              <tr>
+                <td class="is-left">GAN (WGAN)</td>
+                <td>\(2\tau\, W_1(\nu_\pi,\mu_1)\)</td>
+                <td>\((\Id,\,T_{\theta_k} + \tau\nabla f_\phi\circ T_{\theta_k})_\#\mu_0\)</td>
+                <td>learned critic</td>
+                <td>asymptotically</td>
+              </tr>
+              <tr>
+                <td class="is-left">Drifting models</td>
+                <td>\(2\tau\,\Psi(\nu_\pi)\)</td>
+                <td>\((\Id,\,T_{\theta_k} - \tau\nabla\psi_k\circ T_{\theta_k})_\#\mu_0\)</td>
+                <td>MMD / Sinkhorn field</td>
+                <td>asymptotically</td>
+              </tr>
+              <tr class="is-ours">
+                <td class="is-left"><b><span class="method-name">MMC</span> (ours)</b></td>
+                <td>\(\iota_{\Pi(\mu_0,\mu_1)}\)</td>
+                <td>\((\Id,\,\nabla\varphi_k\circ T_{\theta_k})_\#\mu_0\)</td>
+                <td>Brenier map</td>
+                <td><b>every step</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          \(\nu_\pi\): target marginal of \(\pi\); \(\psi_k = \frac{\delta\Psi}{\delta\nu}(\nu_k)\);
+          \(\nabla\varphi_k\): Brenier map from the model output \(\nu_k = (T_{\theta_k})_\#\mu_0\) to \(\mu_1\).
+          Each method implements its step with a finite-sample estimator: a learned critic, a kernel field
+          on a batch or, for MMC, a mini-batch assignment.
+        </p>
+      </div>
+    </div>
+
+    <!-- The Minimize step is OT. -->
+    <div class="columns is-centered" style="margin-top: 2rem;">
+      <div class="column is-full-width">
+        <h2 class="title is-3"><span class="method-name">MMC</span>: the Minimize step is optimal transport</h2>
+        <div class="content has-text-justified">
+          <p>
+            Taking for \(G\) the constraint to the admissible couplings \(\Pi(\mu_0,\mu_1)\) makes the
+            Minimize step a projection. For the squared loss, this projection is optimal transport between
+            the model output \(\nu_k\) and the data:
+          </p>
+          \[
+            \pi_{k+1} = (\Id,\; \nabla\varphi_k \circ T_{\theta_k})_\#\,\mu_0,
+            \qquad \nabla\varphi_k \text{ the Brenier map from } \nu_k \text{ to } \mu_1 .
+          \]
+          <p>
+            On a mini-batch, it is an assignment problem: each output \(T_{\theta_k}(z_i)\) is matched to a
+            data point by the Hungarian algorithm, and \(z_i\) is paired with that data point. For this
+            projection scheme we show:
+          </p>
+          <ul class="key-points">
+            <li><b>Monotone descent</b> of the regression loss.</li>
+            <li><b>Fixed points</b> are the stationary couplings.</li>
+            <li><b>Rate:</b> the smallest stationarity gap over the first \(K\) iterations decays as
+              \(O(1/K)\), up to the accumulated errors of jointly inexact steps (mini-batch or approximate
+              transport, nonconvex regression).</li>
+            <li><b>Selection:</b> adding a transport cost to \(G\) singles out the Brenier coupling among
+              the fixed points when the model can realize it.</li>
+          </ul>
+        </div>
+        <figure class="paper-figure has-text-centered">
+          <img src="./static/images/minimize_step.png"
+               alt="Three panels: model outputs between modes, their assignment to a data batch, and the resulting new coupling.">
+          <figcaption>
+            <b>One Minimize step on a mini-batch.</b> (a) The coupling of the current model: its outputs
+            fall between and short of the modes. (b) The outputs \(T_{\theta_k}(z_i)\) are assigned to the
+            data batch, the batch version of optimal transport. (c) The new coupling pairs each \(z_i\) with
+            the data point assigned to \(T_{\theta_k}(z_i)\): a batch from an admissible coupling.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- Debiasing. -->
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Finite batches: attract to the data, repel from the model</h2>
+        <div class="content has-text-justified">
+          <p>
+            Fresh mini-batch plans floor the regression at the conditional variance of the averaged plan,
+            and their targets are more concentrated than the data: attraction to the assigned data
+            contracts even an exact model. For one-step maps, MMC removes this bias with a repulsion. Each
+            output \(x_i = T_\theta(z_i)\) is assigned by exact plans to \(m\) data points \(y\) and to
+            \(m\) independent model samples \(x'\), and the debiased step minimizes
+          </p>
+          \[
+            \hat L(\theta) \;=\; \frac{1}{Bm}\sum_{i=1}^{B}\sum_{j=1}^{m}
+            \Big[\, c\big(x_i,\, y_{\sigma(i,j)}\big) \;-\; c\big(x_i,\, \sg\, x'_{\sigma'(i,j)}\big) \Big].
+          \]
+          <ul class="key-points">
+            <li><b>Exact fixed point:</b> if the model output equals \(\mu_1\), the expected gradient
+              vanishes for every batch size \(B\) and number of partners \(m\).</li>
+            <li><b>Large-batch limit:</b> as \(B\to\infty\), the step tends to the hard Minimize step,
+              the optimal-transport projection.</li>
+            <li><b>Gradient structure:</b> with one partner per output, the expected step is the gradient
+              of a fixed debiased transport discrepancy \(S_B\), which tends to \(W_2^2\) as \(B\to\infty\).</li>
+          </ul>
+        </div>
+        <figure class="paper-figure is-narrow has-text-centered">
+          <img src="./static/images/repulsion.png"
+               alt="Attraction, repulsion and net forces on 12 outputs in a disc, for an exact model and for a contracted model.">
+          <figcaption>
+            <b>Attraction and repulsion</b> on a batch of 12 outputs; \(\mu_1\) is uniform on the unit disc.
+            (a) The attraction moves each output to the barycenter of its cell: even when
+            \(\nu_k=\mu_1\) (top), it pulls the rim of the batch inwards. (b) The repulsion pushes each output
+            away from the barycenter of its cell for \(\nu_k\). (c) Their sum vanishes when \(\nu_k=\mu_1\)
+            and expands a contracted model (bottom).
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- 2D comparison. -->
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Hard versus soft \(G\) in 2D</h2>
+        <div class="content has-text-justified">
+          <p>
+            We follow the distance between the model output and the data for each row of the table above.
+            With the hard Minimize step, one-step maps reach the lowest plateau, close to the distance
+            between two independent data samples on the checkerboard and the 8 Gaussians. Soft penalties
+            end above it. For flow maps, ReFlow keeps the marginal error of its first round, while
+            re-projecting each rectified coupling keeps reducing it.
+          </p>
+        </div>
+        <figure class="paper-figure has-text-centered">
+          <img src="./static/images/toy_2d.png"
+               alt="Training curves of the Wasserstein distance to the data on checkerboard, 8 Gaussians and two moons, for one-step maps and flow maps.">
+          <figcaption>
+            \(W_2(\nu_k,\mu_1)\) during training, estimated by an exact assignment between 1024 generated and
+            fresh data points (mean and 95% interval over 5 seeds); dotted gray: the same estimate between
+            two independent data samples, the lowest value it can reach. Middle: one-step generators
+            (\(B=256\)). W-Flow and drifting follow the field of a soft penalty (Sinkhorn and MMD); MMC projects
+            onto \(\Pi(\mu_0,\mu_1)\). Right: flow maps trained by flow matching in rounds of 1200 steps.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="results" style="padding-top: 0;">
+  <div class="container is-max-desktop">
+    <h2 class="title is-2 has-text-centered" style="margin-bottom: 2.5rem;">Results</h2>
+
+    <!-- ImageNet. -->
+    <div class="result-block">
+      <h3 class="title is-4">One-step class-conditional ImageNet 256×256</h3>
+      <div class="content has-text-justified">
+        <p>
+          We start from the released one-step Priming checkpoints (B-160 and L-160), which are post-trained
+          with debiased Sinkhorn divergences on 97 frozen feature maps. We keep the optimizer, the 25k
+          updates and the official evaluator, and only replace the entropic plans by the debiased exact
+          assignments of MMC. MMC improves FID at both scales, and more targets per noise atom
+          (\(m\)) help.
+        </p>
+      </div>
+      <div class="table-container">
+        <table class="table results is-hoverable">
+          <thead>
+            <tr>
+              <th class="is-left">Post-training loss</th>
+              <th>FID ↓</th>
+              <th>FDr5 ↓</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><td colspan="3">Priming-B-160</td></tr>
+            <tr>
+              <td class="is-left">Sinkhorn (released)</td>
+              <td>1.38</td><td>11.23</td>
+            </tr>
+            <tr>
+              <td class="is-left">Sinkhorn (rerun)</td>
+              <td>1.36</td><td>11.22</td>
+            </tr>
+            <tr class="is-ours">
+              <td class="is-left"><span class="method-name">MMC</span>, \(m=4\), per feature</td>
+              <td>1.26</td><td>11.24</td>
+            </tr>
+            <tr class="is-ours">
+              <td class="is-left"><span class="method-name">MMC</span>, \(m=4\), 4×4 regions</td>
+              <td><b>1.23</b></td><td><b>10.81</b></td>
+            </tr>
+            <tr class="group-row"><td colspan="3">Priming-L-160</td></tr>
+            <tr>
+              <td class="is-left">Sinkhorn (released)</td>
+              <td>1.19</td><td>7.10</td>
+            </tr>
+            <tr>
+              <td class="is-left">Sinkhorn (rerun)</td>
+              <td>1.19</td><td>7.59</td>
+            </tr>
+            <tr class="is-ours">
+              <td class="is-left"><span class="method-name">MMC</span>, \(m=2\), per feature</td>
+              <td>1.10</td><td>7.33</td>
+            </tr>
+            <tr class="is-ours">
+              <td class="is-left"><span class="method-name">MMC</span>, \(m=4\), per feature</td>
+              <td>1.06</td><td>6.92</td>
+            </tr>
+            <tr class="is-ours">
+              <td class="is-left"><span class="method-name">MMC</span>, \(m=8\), per feature</td>
+              <td>1.05</td><td>6.80</td>
+            </tr>
+            <!-- CHECK: this row is not yet in Table 2 of the paper (run log: 1.0245 / 6.752). -->
+            <tr class="is-ours">
+              <td class="is-left"><span class="method-name">MMC</span>, \(m=8\), 4×4 regions</td>
+              <td><b>1.02</b></td><td><b>6.75</b></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        FID and FDr5 (mean normalized Fréchet distance over five encoders): official evaluator, mean over 3
+        sampling seeds of 50k images. \(m\): data targets per noise atom. Per feature: one exact plan per
+        feature map; 4×4 regions: one plan per cell of a 4×4 grid on each spatial feature map. Within a block,
+        all rows share architecture, initialization, data, optimizer and schedule. Exact plans cost more
+        compute: on 8 H100 GPUs, post-training L-160 takes 46 h (\(m=4\)) and 79 h (\(m=8\)), against 18 h for
+        Sinkhorn.
+      </p>
+    </div>
+
+    <!-- Time series. -->
+    <div class="result-block">
+      <h3 class="title is-4">Time-series generation with flow maps</h3>
+      <div class="content has-text-justified">
+        <p>
+          On the Diffusion-TS benchmark (six datasets, 5 to 50 channels), flow-map MMC re-matches the
+          endpoints of the current flow to data windows every 32 steps, by Hungarian matching in blocks of
+          2048 computed in the background, so a training step costs 1.15× an OT-CFM step. Its discriminative
+          score is within one standard deviation of the best flow on every dataset, and its Context-FID is the
+          lowest of the flows on five of six datasets.
+        </p>
+      </div>
+      <figure class="paper-figure has-text-centered" style="margin-top: 0.5rem;">
+        <img src="./static/images/timeseries.png"
+             alt="Real and generated time-series windows on Sines, Stocks, ETTh, MuJoCo, Energy and fMRI.">
+        <figcaption>
+          Real training windows (top) and random windows generated by flow-map MMC (bottom), first channel,
+          5 windows per panel, no selection. Shaded: per-step 5–95% and 25–75% quantiles of the real windows.
+        </figcaption>
+      </figure>
+      <div class="table-container">
+        <table class="table results is-hoverable">
+          <thead>
+            <tr>
+              <th class="is-left">Method</th>
+              <th>Sines</th><th>Stocks</th><th>ETTh</th><th>MuJoCo</th><th>Energy</th><th>fMRI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><td colspan="7">Context-FID ↓</td></tr>
+            <tr>
+              <td class="is-left">Diffusion-TS</td>
+              <td>.006</td><td>.147</td><td>.116</td><td>.013</td><td>.089</td><td>.105</td>
+            </tr>
+            <tr>
+              <td class="is-left">OT-CFM</td>
+              <td>.005</td><td>.005</td><td>.020</td><td>.015</td><td>.022</td><td>.116</td>
+            </tr>
+            <tr>
+              <td class="is-left">ReFlow<sup>†</sup></td>
+              <td>.006</td><td>.006</td><td>.025</td><td>.019</td><td>.027</td><td><b>.111</b></td>
+            </tr>
+            <tr class="is-ours">
+              <td class="is-left"><span class="method-name">MMC</span> (flow map)</td>
+              <td><b>.004</b></td><td><b>.004</b></td><td><b>.010</b></td><td><b>.010</b></td><td><b>.018</b></td><td>.115</td>
+            </tr>
+            <tr class="is-ours">
+              <td class="is-left"><span class="method-name">MMC</span> (one step)</td>
+              <td>.006</td><td>.006</td><td>.013</td><td>.026</td><td>.029</td><td>.136</td>
+            </tr>
+            <tr class="group-row"><td colspan="7">Discriminative score ↓</td></tr>
+            <tr>
+              <td class="is-left">Diffusion-TS</td>
+              <td>.006</td><td>.067</td><td>.061</td><td>.008</td><td>.122</td><td>.167</td>
+            </tr>
+            <tr>
+              <td class="is-left">OT-CFM</td>
+              <td><b>.006</b></td><td>.014</td><td><b>.006</b></td><td>.013</td><td>.051</td><td><b>.042</b></td>
+            </tr>
+            <tr>
+              <td class="is-left">ReFlow<sup>†</sup></td>
+              <td><b>.006</b></td><td>.019</td><td>.011</td><td>.031</td><td>.069</td><td>.090</td>
+            </tr>
+            <tr class="is-ours">
+              <td class="is-left"><span class="method-name">MMC</span> (flow map)</td>
+              <td><b>.006</b></td><td><b>.012</b></td><td><b>.006</b></td><td><b>.007</b></td><td><b>.047</b></td><td>.045</td>
+            </tr>
+            <tr class="is-ours">
+              <td class="is-left"><span class="method-name">MMC</span> (one step)</td>
+              <td>.006</td><td>.015</td><td>.006</td><td>.006</td><td>.262</td><td>.051</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        Means over 5 seeds (standard deviations in the paper); Diffusion-TS: published numbers. Bold: best among
+        the flows we trained. Flows use an adaptive solver (≈200 NFE); MMC (one step) uses a single network
+        evaluation and no teacher. <sup>†</sup>Needs an OT-CFM teacher.
+      </p>
+    </div>
+
+    <!-- Offline RL. -->
+    <div class="result-block">
+      <h3 class="title is-4">One-step policies for offline reinforcement learning</h3>
+      <div class="content has-text-justified">
+        <p>
+          MMC fits one-step generators to laws known only through samples. On OGBench we use it twice: to
+          clone the behavior policy with a one-step conditional generator, and to fit the policy to an
+          advantage-tilted particle target built from that model and the critic. There is no flow teacher and
+          no iterative sampler, at training or at test time: an action costs a single network call.
+          Over 20 tasks, MMC reaches 87.9% average success against 81.9% for FQL and 44.1% for advantage
+          guidance (AG), all run in the same protocol; on the four default tasks, 95.3% against 85.8% for FQL.
+        </p>
+      </div>
+      <figure class="paper-figure has-text-centered" style="margin-top: 0.5rem;">
+        <img src="./static/images/rl_bars.png"
+             alt="Bar chart of success rates for MMC, FQL and AG on 20 OGBench tasks; averages 87.9, 81.9 and 44.1 percent.">
+        <figcaption>
+          Success rate on the 20 OGBench tasks (mean ± std over seeds; default task of each dataset marked *).
+          Right: average over the 20 tasks. MMC: held-out seeds. FQL: official configuration at our discount.
+          AG: official configuration at its published guidance weight; diamonds: best of eight guidance weights
+          per task.
+        </figcaption>
+      </figure>
+      <div class="table-container">
+        <table class="table results is-wrapping is-hoverable">
+          <thead>
+            <tr>
+              <th class="is-left"></th>
+              <th>FQL</th>
+              <th>AG</th>
+              <th><span class="method-name">MMC</span> (ours)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="is-left"><b>Model of the behavior policy</b></td>
+              <td>10-step BC flow</td>
+              <td>10-step BC flow</td>
+              <td>one-step generator fitted by MMC</td>
+            </tr>
+            <tr>
+              <td class="is-left"><b>Policy improvement</b></td>
+              <td>policy gradient on \(Q\)</td>
+              <td>advantage-conditioned flow + guidance</td>
+              <td>tilted particle target + policy gradient</td>
+            </tr>
+            <tr>
+              <td class="is-left"><b>Iterative sampler</b> (training / test)</td>
+              <td>yes / no</td>
+              <td>yes / yes (10 steps, 2 networks)</td>
+              <td><b>no / no</b> (1 call)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <!-- TODO: replace with the arXiv entry once the identifier is known. -->
+    <pre><code>@article{chalvidal2026mmc,
+  author  = {Chalvidal, Mathieu and Vanden-Eijnden, Eric},
+  title   = {Generative Couplings via Majorization--Minimization},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026},
+}</code></pre>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <!-- TODO: PDF and code links -->
+      <a class="icon-link is-mock" href="#" title="Paper (coming soon)">
+        <i class="fas fa-file-pdf"></i>
+      </a>
+      <a class="icon-link is-mock" href="#" title="Code (coming soon)">
+        <i class="fab fa-github"></i>
+      </a>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content has-text-centered">
+          <p>
+            This website is licensed under a <a rel="license"
+            href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0
+            International License</a>. It is built on the <a
+            href="https://github.com/nerfies/nerfies.github.io">source code</a> of the Nerfies website.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
