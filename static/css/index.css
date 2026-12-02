@@ -63,12 +63,12 @@ a.is-mock {
   cursor: default;
 }
 
-/* Teaser: ImageNet samples and the MM animation side by side, at equal height
-   (each item's flex-grow is its width / height ratio). */
+/* Teaser: ImageNet samples and the MM animation side by side; widths set by each item's flex-grow
+   (equal height when flex-grow = width / height). The animation is centred on the taller samples. */
 .teaser-row {
   display: flex;
   gap: 1.25rem;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .teaser-item {
