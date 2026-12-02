@@ -162,14 +162,16 @@
         </div>
         <div class="column">
           <div class="stat-tile">
-            <div class="stat-value">87.9%</div>
-            <div class="stat-label">average success on 20 OGBench tasks with a one-call policy (FQL: 81.9%)</div>
+            <div class="stat-value">90.2%</div>
+            <div class="stat-label">average success on 20 OGBench tasks with a one-step policy (FQL: 81.9%, AG: 79.1%)</div>
           </div>
         </div>
         <div class="column">
           <div class="stat-tile">
-            <div class="stat-value">5 / 6</div>
-            <div class="stat-label">time-series datasets where flow-map MMC has the lowest Context-FID of the flows</div>
+            <!-- Mean over 6 datasets of (DiffTS - MMC) / DiffTS, flow-map MMC, Table 3 means:
+                 Context-FID -52.6%, discriminative score -53.2%. -->
+            <div class="stat-value">−53%</div>
+            <div class="stat-label">Context-FID and discriminative score vs Diffusion-TS, time-series generation (average over 6 datasets)</div>
           </div>
         </div>
       </div>
@@ -668,18 +670,20 @@
           clone the behavior policy with a one-step conditional generator, and to fit the policy to an
           advantage-tilted particle target built from that model and the critic. There is no flow teacher and
           no iterative sampler, at training or at test time: an action costs a single network call.
-          Over 20 tasks, MMC reaches 87.9% average success against 81.9% for FQL and 44.1% for advantage
-          guidance (AG), all run in the same protocol; on the four default tasks, 95.3% against 85.8% for FQL.
+          Over 20 tasks, MMC reaches 90.2% average success, against 81.9% for FQL and 79.1% for advantage
+          guidance (AG; 81.5% with its best guidance weight per task), and 96.1% on the four default tasks,
+          against 85.8% and 91.3%. MMC leads on puzzle and antmaze; AG leads on cube and scene.
         </p>
       </div>
       <figure class="paper-figure has-text-centered" style="margin-top: 0.5rem;">
         <img src="./static/images/rl_bars.png"
-             alt="Bar chart of success rates for MMC, FQL and AG on 20 OGBench tasks; averages 87.9, 81.9 and 44.1 percent.">
+             alt="Bar chart of success rates for MMC, FQL and AG on 20 OGBench tasks, with a radar plot of per-dataset means; averages 90.2, 81.9 and 79.1 percent.">
         <figcaption>
-          Success rate on the 20 OGBench tasks (mean ± std over seeds; default task of each dataset marked *).
-          Right: average over the 20 tasks. MMC: held-out seeds. FQL: official configuration at our discount.
-          AG: official configuration at its published guidance weight; diamonds: best of eight guidance weights
-          per task.
+          Success rate on the 20 OGBench tasks (mean ± std over seeds; default task of each dataset marked *),
+          each method in its better setting per dataset: single actions with OGBench's default reward, or AG's
+          setting of 5-action chunks with a sparse reward. AG: official configuration at its published guidance
+          weight; diamonds: best of eight guidance weights per task. Right: mean success rate on each dataset.
+          Legend: average over the 20 tasks.
         </figcaption>
       </figure>
       <div class="table-container">
