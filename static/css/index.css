@@ -193,7 +193,8 @@ a.is-mock {
 }
 
 table.results {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+  width: 100%;
   margin: 0 auto;
 }
 
