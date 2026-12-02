@@ -142,12 +142,22 @@
 
 
 <section class="hero teaser">
-  <div class="container is-max-desktop">
+  <div class="container is-max-widescreen">
     <div class="hero-body">
-      <figure class="teaser-figure">
-        <img src="./static/images/imagenet_samples.jpg"
-             alt="A 4 by 4 grid of class-conditional ImageNet samples from a one-step generator: fire truck, mushroom, sea anemone, fox, golden retriever, orange, leopard, rapeseed field, hummingbird, castle, chameleon, megalith, volcano, daisy, dragonfly, jellyfish.">
-      </figure>
+      <!-- Side by side at equal height: flex-grow = width / height of each image. -->
+      <div class="teaser-row">
+        <figure class="teaser-item" style="flex-grow: 1;">
+          <img src="./static/images/imagenet_samples.jpg"
+               alt="A 4 by 4 grid of class-conditional ImageNet samples from a one-step generator: fire truck, mushroom, sea anemone, fox, golden retriever, orange, leopard, rapeseed field, hummingbird, castle, chameleon, megalith, volcano, daisy, dragonfly, jellyfish.">
+          <figcaption>One-step class-conditional samples, ImageNet 256×256 (1 NFE)</figcaption>
+        </figure>
+        <figure class="teaser-item is-animation" style="flex-grow: 2.105;">
+          <img src="./static/images/mm_scheme.gif"
+               alt="Animation of two Majorize-Minimize iterations: on the left, tangent planes above the concave learnability surface and steps onto the admissible set; on the right, noise points coupled to model outputs, which are assigned to a data batch on a ring of eight Gaussians.">
+          <figcaption>Two Majorize–Minimize iterations, in coupling space (left) and on a batch (right)</figcaption>
+        </figure>
+      </div>
+      <div class="teaser-text">
       <h2 class="subtitle has-text-centered" style="margin-top: 1.2rem;">
         One network evaluation per image. <span class="method-name">MMC</span> post-trains the released
         one-step Priming-L generator on ImageNet 256×256 and lowers its FID from 1.19 to <b>1.02</b>.
@@ -174,6 +184,7 @@
             <div class="stat-label">average reduction of Context-FID and discriminative score vs Diffusion-TS, time-series generation (6 datasets)</div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -308,19 +319,15 @@
             to be stored.
           </p>
         </div>
-        <figure class="paper-figure has-text-centered">
-          <img src="./static/images/mm_scheme.gif"
-               alt="Animation of two Majorize-Minimize iterations: on the left, tangent planes above the concave learnability surface and steps onto the admissible set; on the right, noise points coupled to model outputs, which are assigned to a data batch on a ring of eight Gaussians.">
+        <figure class="paper-figure is-medium has-text-centered">
+          <img src="./static/images/overview.png"
+               alt="Schematic of one Majorize-Minimize step: a tangent plane above the concave learnability surface, and the coupling moving onto the admissible set.">
           <figcaption>
-            <b>Two Majorize–Minimize iterations, in coupling space (left) and on a batch (right).</b>
-            <i>Majorize:</i> fitting \(T_{\theta^k}\) on \(\pi^k\) gives a tangent majorant \(Q_k\geq F\) of the
-            concave learnability, tight at \(\pi^k\); on the batch, this is the model's coupling
-            \((\mathrm{Id},T_{\theta^k})_\#\mu_0\), whose outputs fall between and short of the modes.
-            <i>Minimize:</i> \(Q_k\) is minimized over \(\Pi(\mu_0,\mu_1)\) (dashed: \(\Pi\) lifted onto \(Q_k\)); on the
-            batch, the outputs are assigned to the data by an exact assignment.
-            <i>New coupling:</i> \(\pi^{k+1}\) pairs each \(z_i\) with its assigned data point; the drop from
-            \(Q_k\) to \(F\) is the Bregman gap. The second iteration refits the model, assigns its outputs to a fresh
-            data batch and lowers \(F\) again.
+            <b>One Majorize–Minimize step in coupling space.</b> The model \(T_{\theta^k}\) gives a tangent
+            majorant \(Q_k\) of the concave learnability \(F\), tight at \(\pi^k\). Minimizing it under the
+            constraint \(G=\iota_{\Pi(\mu_0,\mu_1)}\) transports the outputs \(T_{\theta^k}(z)\), which leave
+            mass between modes, onto \(\mu_1\), so that \(\pi^{k+1}\in\Pi(\mu_0,\mu_1)\). Colored segments
+            join \(z\) to its target \(x\). The animation at the top of the page runs two such steps.
           </figcaption>
         </figure>
       </div>

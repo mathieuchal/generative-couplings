@@ -63,15 +63,50 @@ a.is-mock {
   cursor: default;
 }
 
-.teaser-figure {
-  max-width: 560px;
+/* Teaser: ImageNet samples and the MM animation side by side, at equal height
+   (each item's flex-grow is its width / height ratio). */
+.teaser-row {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+
+.teaser-item {
+  flex-basis: 0;
+  min-width: 0;
+  margin: 0;
+}
+
+.teaser-item img {
+  width: 100%;
+  display: block;
+  border-radius: 10px;
+}
+
+.teaser-item.is-animation img {
+  border: 1px solid #e3e3e3;
+}
+
+.teaser-item figcaption {
+  font-size: 0.85rem;
+  color: #666;
+  text-align: center;
+  margin-top: 0.45rem;
+}
+
+.teaser-text {
+  max-width: 960px;
   margin: 0 auto;
 }
 
-.teaser-figure img {
-  border-radius: 10px;
-  width: 100%;
-  display: block;
+@media screen and (max-width: 768px) {
+  .teaser-row {
+    flex-direction: column;
+  }
+
+  .teaser-item {
+    flex-basis: auto;
+  }
 }
 
 /* Headline numbers under the teaser. */
