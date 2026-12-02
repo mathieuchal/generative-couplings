@@ -83,10 +83,6 @@ a.is-mock {
   border-radius: 10px;
 }
 
-.teaser-item.is-animation img {
-  border: 1px solid #e3e3e3;
-}
-
 .teaser-item figcaption {
   font-size: 0.85rem;
   color: #666;
