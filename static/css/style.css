@@ -88,6 +88,7 @@ header.title-panel {
 .btn.ghost { background: #fff; color: var(--navy); }
 .btn.ghost:hover { background: var(--row); color: var(--navy); }
 .btn svg, .btn i { width: 1.05em; height: 1.05em; }
+.btn .hf { font-size: 1.1em; line-height: 1; }
 
 /* ---------- teaser ---------- */
 .teaser { max-width: var(--wide); margin: 1.8rem auto 0; padding: 0 1.1rem; }
