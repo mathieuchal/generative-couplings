@@ -133,7 +133,7 @@
       const eps = epsOf(+slider.value);
       if (eps === 0) exact(); else sinkhorn(eps);
       moments();
-      lab.textContent = eps === 0 ? "ε = 0 (exact optimal transport)" : `ε = ${eps >= 10 ? eps.toFixed(0) : eps >= 1 ? eps.toFixed(1) : eps.toFixed(3)}`;
+      lab.textContent = "Entropic regularization " + (eps === 0 ? "ε = 0 (exact optimal transport)" : `ε = ${eps >= 10 ? eps.toFixed(0) : eps >= 1 ? eps.toFixed(1) : eps.toFixed(3)}`);
       const ratio = floor / varX;
       out.innerHTML = `Learnability floor E<sub>μ₀</sub>[Var<sub>π</sub>(x | z)] = <span class="big">${floor.toFixed(2)}</span> &nbsp;(${(100 * ratio).toFixed(0)}% of Var(μ₁), the value for the independent coupling)`;
     }
