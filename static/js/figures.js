@@ -289,6 +289,28 @@
     }
     let method = "mmc", playing = false, anim = null, raf = null;
     const phase = $("mm-phase"), readout = $("mm-readout"), playBtn = $("mm-play");
+    // Every phase text sits in the same grid cell and only the current one is visible, so the box keeps the height
+    // of the longest text and the layout below does not jump while the animation alternates.
+    const PHASES = {
+      start: "k = 0: all three runs start from the same model, the identity map T(z) = z.",
+      min_mmc: "<b>Minimize</b> (assign each output to a data point), model frozen",
+      min_drift: "<b>Minimize</b> (move each output along the kernel field), model frozen",
+      min_wflow: "<b>Minimize</b> (move each output along the Sinkhorn field), model frozen",
+      maj: "<b>Majorize</b>: fit the model to the new pairs (z, target)",
+      done: "Converged view: press <b>Reset</b> to start again.",
+      iter: "",
+    };
+    phase.innerHTML = Object.entries(PHASES).map(([key, html]) => `<span data-k="${key}">${html}</span>`).join("");
+    let shown = null;
+    function say(key, html) {
+      if (key === shown && html === undefined) return;
+      for (const span of phase.children) {
+        const on = span.dataset.k === key;
+        if (on && html !== undefined) span.innerHTML = html;
+        span.classList.toggle("on", on);
+      }
+      shown = key;
+    }
     function drawCanvas(t) { // t in [0, 2]: 0-1 Minimize (targets fade in), 1-2 Majorize (outputs move)
       const v = MM.view(cv, L), ctx = v.ctx, d = v.dpr, st = S[method];
       ctx.clearRect(0, 0, v.W, v.H);
@@ -326,14 +348,14 @@
     }
     function stop() { playing = false; playBtn.innerHTML = "▶ Play"; if (raf) cancelAnimationFrame(raf); raf = null; anim = null; }
     function stepOnce(then) {
-      if (k >= K) { stop(); phase.innerHTML = "Converged view: press <b>Reset</b> to start again."; return; }
+      if (k >= K) { stop(); say("done"); return; }
       iterate(); setReadout(); drawPlot();
-      if (MM.reducedMotion) { drawCanvas(null); phase.innerHTML = `Iteration ${k}`; if (then) setTimeout(then, 500); return; }
+      if (MM.reducedMotion) { drawCanvas(null); say("iter", `Iteration ${k}`); if (then) setTimeout(then, 500); return; }
       const t0 = performance.now(), dur = k <= 2 ? 900 : 420; // first iterations slow enough to read, then fast
       anim = (now) => {
         const t = Math.min(2, ((now - t0) / dur) * 2);
         drawCanvas(t);
-        phase.innerHTML = t < 1 ? `<b>Minimize</b> (${method === "mmc" ? "assign each output to a data point" : method === "drift" ? "move each output along the kernel field" : "move each output along the Sinkhorn field"}), model frozen` : `<b>Majorize</b>: fit the model to the new pairs (z, target)`;
+        say(t < 1 ? `min_${method}` : "maj");
         if (t < 2) raf = requestAnimationFrame(anim);
         else { raf = null; drawCanvas(null); if (then) setTimeout(then, 60); }
       };
@@ -341,7 +363,7 @@
     }
     function loop() { if (!playing) return; stepOnce(() => { if (playing) loop(); }); }
     function play() { if (k >= K) { reset(); drawAll(); } playing = true; playBtn.innerHTML = "❚❚ Pause"; loop(); }
-    function drawAll() { drawCanvas(null); drawPlot(); setReadout(); phase.innerHTML = k === 0 ? "k = 0: all three runs start from the same model, the identity map T(z) = z." : ""; }
+    function drawAll() { drawCanvas(null); drawPlot(); setReadout(); say(k === 0 ? "start" : null); }
     playBtn.addEventListener("click", () => (playing ? stop() : play()));
     $("mm-step").addEventListener("click", () => { stop(); stepOnce(null); });
     $("mm-reset").addEventListener("click", () => { stop(); reset(); drawAll(); });
